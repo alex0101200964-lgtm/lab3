@@ -1,5 +1,15 @@
--- 1. LEFT JOIN: все зарегистрированные товары; если размещения нет,
--- поля размещения будут NULL.
+ALTER TABLE placement DROP CONSTRAINT fk_placement_product;
+
+INSERT INTO placement
+    (warehouse_no, product_code, package_count, shipment_date, weight, receipt_confirmed)
+VALUES
+    (9, 999, 2, '2026-12-01', 1.50, FALSE);
+
+INSERT INTO product (product_code, name)
+VALUES (111, 'Тестовый товар без размещения');
+
+-- 1. RIGHT JOIN: все зарегистрированные товары.
+-- Если у товара нет размещения, поля placement будут NULL.
 SELECT
     p.product_code,
     p.name AS product_name,
@@ -13,8 +23,8 @@ LEFT JOIN placement AS pl
     ON pl.product_code = p.product_code
 ORDER BY p.product_code, pl.shipment_date;
 
--- 2. RIGHT JOIN: все строки размещения; если товар не зарегистрирован,
--- столбцы товара будут NULL. Строка с product_code=999 выявляет нарушение.
+-- 2. LEFT JOIN: все размещения.
+-- Для незарегистрированного товара 999 поля product будут NULL.
 SELECT
     p.product_code AS registered_product_code,
     p.name AS product_name,
@@ -27,4 +37,4 @@ SELECT
 FROM product AS p
 RIGHT JOIN placement AS pl
     ON pl.product_code = p.product_code
-ORDER BY pl.product_code, pl.shipment_date
+ORDER BY pl.product_code, pl.shipment_date;
